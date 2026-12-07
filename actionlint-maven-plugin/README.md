@@ -54,6 +54,22 @@ multi-module build, it runs only in the top-level project and silently skips the
 other modules, so the plugin can be declared once in the parent POM. Set
 `runOnlyAtRoot` to `false` to lint each module's own `.github/workflows`.
 
+## Diagnose the actionlint setup
+
+Run the on-demand `diagnose` goal to report the resolved actionlint executable
+and version, selected workflow files, configuration file, ignore patterns, and
+whether ShellCheck and Pyflakes are available:
+
+```shell
+mvn com.github.nbbrd.nbbrd-maven-tools:actionlint-maven-plugin:1.6.2-SNAPSHOT:diagnose
+```
+
+The goal does not lint workflows or modify project files. A downloaded
+actionlint executable is installed in `cacheDirectory` rather than the project's
+`target` directory; if `cacheDirectory` is inside the project, diagnosis uses and
+removes a temporary cache outside the project. The actionlint, ShellCheck and
+Pyflakes version probes time out after five seconds.
+
 ## Configuration reference
 
 | Parameter | Property | Default | Purpose |

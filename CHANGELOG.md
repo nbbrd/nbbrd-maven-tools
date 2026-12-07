@@ -10,6 +10,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Add a Buf breaking-change check [#225](https://github.com/nbbrd/nbbrd-maven-tools/issues/225)
+- Add an actionlint diagnostic goal [#224](https://github.com/nbbrd/nbbrd-maven-tools/issues/224)
 
 ## [1.6.1] - 2026-11-27
 
