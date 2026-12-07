@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>test</groupId>
+    <artifactId>breaking-invalid</artifactId>
+    <version>1.0</version>
+    <packaging>pom</packaging>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>@project.groupId@</groupId>
+                <artifactId>buf-maven-plugin</artifactId>
+                <version>@project.version@</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>breaking</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <input>src/main/proto</input>
+                    <configFile>src/main/proto/buf.yaml</configFile>
+                    <against>src/against</against>
+                    <againstConfig>src/against/buf.yaml</againstConfig>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -7,6 +7,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Add a Buf breaking-change check [#225](https://github.com/nbbrd/nbbrd-maven-tools/issues/225)
+
 ## [1.6.1] - 2026-11-27
 
 ### Fixed

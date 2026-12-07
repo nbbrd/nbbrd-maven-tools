@@ -1,0 +1,11 @@
+String log = new String(java.nio.file.Files.readAllBytes(new File(basedir, "build.log").toPath()), "UTF-8");
+if (!log.contains("Checking src") || !log.contains("against src/against with buf")) {
+    throw new IllegalStateException("Breaking check was not run against the configured baseline");
+}
+if (!log.contains("FIELD_SAME_TYPE") || !log.contains("buf found 1 breaking change(s)")) {
+    throw new IllegalStateException("Breaking change was not reported and failed");
+}
+if (!log.contains("::error file=") || !log.contains("src/main/proto/demo/v1/greeter.proto")) {
+    throw new IllegalStateException("Missing breaking-change GitHub annotation");
+}
+return true;

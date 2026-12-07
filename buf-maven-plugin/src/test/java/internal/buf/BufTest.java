@@ -4,9 +4,43 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIOException;
 import static org.assertj.core.api.Assertions.entry;
 
+import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 
 class BufTest {
+
+    @Test
+    void testNewBreakingCommand() {
+        Buf buf = Buf.builder()
+                .executable(Paths.get("buf"))
+                .workingDirectory(Paths.get("."))
+                .input("src/main/proto")
+                .configFile(Paths.get("buf.yaml"))
+                .build();
+
+        assertThat(buf.newBreakingCommand("buf.build/acme/api", Paths.get("against.yaml")))
+                .containsExactly(
+                        "buf",
+                        "breaking",
+                        "src/main/proto",
+                        "--config",
+                        "buf.yaml",
+                        "--error-format=json",
+                        "--against",
+                        "buf.build/acme/api",
+                        "--against-config",
+                        "against.yaml");
+        assertThat(buf.newBreakingCommand("src/against", null))
+                .containsExactly(
+                        "buf",
+                        "breaking",
+                        "src/main/proto",
+                        "--config",
+                        "buf.yaml",
+                        "--error-format=json",
+                        "--against",
+                        "src/against");
+    }
 
     @Test
     void testParseProblems() throws Exception {

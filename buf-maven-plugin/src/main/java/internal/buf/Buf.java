@@ -40,6 +40,24 @@ public final class Buf {
         return parseProblems(run(command, true));
     }
 
+    /** Checks the input for breaking changes against a user-specified baseline. */
+    public @NonNull List<Problem> breaking(@NonNull String against, @Nullable Path againstConfig)
+            throws IOException, InterruptedException {
+        return parseProblems(run(newBreakingCommand(against, againstConfig), true));
+    }
+
+    List<String> newBreakingCommand(String against, @Nullable Path againstConfig) {
+        List<String> command = newCommand("breaking");
+        command.add("--error-format=json");
+        command.add("--against");
+        command.add(against);
+        if (againstConfig != null) {
+            command.add("--against-config");
+            command.add(againstConfig.toString());
+        }
+        return command;
+    }
+
     /** Builds the input, with its imports and source code info, into a binary image. */
     public void build(@NonNull Path image) throws IOException, InterruptedException {
         List<String> command = newCommand("build");
