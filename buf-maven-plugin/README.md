@@ -43,6 +43,20 @@ Problems are logged as `file:line:column: message [rule]` and fail the build:
 The goal binds to `validate` by default and is skipped when the input does not
 exist.
 
+### Diagnosing Buf configuration
+
+Run the on-demand `diagnose` goal to report the resolved Buf executable and
+version, selected input, effective `buf.yaml` source, discovered Java custom
+rules, and configured disabled rule IDs:
+
+```shell
+mvn buf:diagnose
+```
+
+The goal does not run lint or write to the project. If `configFile` is unset,
+it reports the `buf.yaml` discovered from the input directory and its parents,
+or that Buf defaults apply when no file is found.
+
 ### Breaking-change checks
 
 The separate `breaking` goal checks the configured input against a required

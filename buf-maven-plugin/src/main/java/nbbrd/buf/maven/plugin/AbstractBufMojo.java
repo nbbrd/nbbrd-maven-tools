@@ -8,7 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.ServiceLoader;
 import javax.inject.Inject;
+import nbbrd.buf.spi.LintRule;
+import nbbrd.buf.spi.LintRuleLoader;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -152,6 +155,14 @@ abstract class AbstractBufMojo extends AbstractMojo {
 
     final Path getExecutable() throws IOException {
         return resolveExecutable();
+    }
+
+    List<LintRule> loadRules() {
+        ClassLoader classLoader = getClass().getClassLoader();
+        return LintRuleLoader.builder()
+                .backend(type -> ServiceLoader.load(type, classLoader), loader -> loader)
+                .build()
+                .get();
     }
 
     final void report(List<Problem> problems, String summaryName, String emptySummary) throws MojoFailureException {

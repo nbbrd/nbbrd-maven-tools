@@ -11,11 +11,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.stream.Collectors;
 import nbbrd.buf.spi.LintRule;
-import nbbrd.buf.spi.LintRuleLoader;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -42,7 +40,7 @@ public final class LintMojo extends AbstractBufMojo {
             return;
         }
         try {
-            List<LintRule> rules = loadRules();
+            List<LintRule> rules = loadAndFilterRules();
             getLog().info("Linting " + toInput() + " with buf and " + rules.size() + " custom rule(s)");
             Buf buf = Buf.builder()
                     .executable(getExecutable())
@@ -69,12 +67,8 @@ public final class LintMojo extends AbstractBufMojo {
         }
     }
 
-    private List<LintRule> loadRules() {
-        ClassLoader classLoader = getClass().getClassLoader();
-        List<LintRule> result = LintRuleLoader.builder()
-                .backend(type -> ServiceLoader.load(type, classLoader), loader -> loader)
-                .build()
-                .get();
+    private List<LintRule> loadAndFilterRules() {
+        List<LintRule> result = loadRules();
         return disabledRules != null ? filterRules(result, disabledRules) : result;
     }
 
