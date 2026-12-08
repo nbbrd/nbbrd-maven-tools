@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # nbbrd-enforcer-rules
 
 Custom [Maven Enforcer](https://maven.apache.org/enforcer/maven-enforcer-plugin/) rules used by NBBRD projects.
@@ -118,12 +120,12 @@ checked. All violations are reported together.
 ## Setup
 
 Add the rules as a dependency of the `maven-enforcer-plugin` and invoke them.
-Replace `1.5.0` with the release you want to use.
+Replace `1.6.1` with the [latest release](https://github.com/nbbrd/nbbrd-maven-tools/releases/latest).
 
 ```xml
 <properties>
     <dep.plugin.maven-enforcer-plugin.version>3.7.0</dep.plugin.maven-enforcer-plugin.version>
-    <dep.nbbrd-enforcer-rules.version>1.5.0</dep.nbbrd-enforcer-rules.version>
+    <dep.nbbrd-enforcer-rules.version>1.6.1</dep.nbbrd-enforcer-rules.version>
 </properties>
 
 <build>

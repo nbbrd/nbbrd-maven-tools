@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # compatibility-maven-plugin
 
 Compatibility is a Maven plugin that checks the compatibility between projects.
@@ -10,13 +12,14 @@ The main purpose of this plugin is to automate the compatibility check as much a
 
 ## Setup
 
-Add the plugin to your `pom.xml`:
+Add the plugin to your `pom.xml`
+(see [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`):
 
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>compatibility-maven-plugin</artifactId>
-    <version><!-- latest version --></version>
+    <version>${nbbrd-maven-tools.version}</version>
 </plugin>
 ```
 
@@ -91,7 +94,7 @@ With a pom file:
 Without a pom file (standalone mode):
 
 ```bash
-mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::check-downstream \
+mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin:check-downstream \
   -D "compatibility.source=https://github.com/jdemetra/jdplus-main" \
   -D "compatibility.sourceBinding=eu.europa.ec.joinup.sat:jdplus*" \
   -D "compatibility.sourceRef=v3.4.0" \
@@ -147,7 +150,7 @@ With a pom file:
 Without a pom file (standalone mode):
 
 ```bash
-mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::check-upstream \
+mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin:check-upstream \
   -D "compatibility.sources=https://github.com/jdemetra/jdplus-main,https://github.com/nbbrd/sdmx-dl" \
   -D "compatibility.sourceBindings=eu.europa.ec.joinup.sat,com.github.nbbrd.sdmx-dl" \
   -D "compatibility.sourceLimits=1" \
@@ -164,7 +167,7 @@ same order as `sources`. Reference filters and limits have the same behavior as 
 Without a pom file (standalone mode):
 
 ```bash
-mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::split-job \
+mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin:split-job \
   -D "compatibility.jobFile=job.json" \
   -D "compatibility.workingDir=./jobs"
 ```
@@ -174,7 +177,7 @@ mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::split-job \
 Without a pom file (standalone mode):
 
 ```bash
-mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::merge-reports \
+mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin:merge-reports \
   -D "compatibility.reports=r1.json,r2.json" \
   -D "compatibility.reportFile=merged.md"
 ```

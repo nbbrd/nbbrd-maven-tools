@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # Buf Maven Plugin
 
 Lint protobuf files with [buf](https://buf.build/docs/lint/) and custom Java rules,
@@ -8,15 +10,24 @@ Maven Central (`build.buf:buf:exe:<platform>:<version>`), like any other Maven
 artifact: repository mirrors, proxies, checksums and the local repository apply.
 No global installation is needed.
 
+| Goal | Default phase | Purpose |
+| --- | --- | --- |
+| [`lint`](#quick-start) | `validate` | Lint protobuf files with buf and [custom rules](#custom-rules). |
+| [`breaking`](#breaking-change-checks) | `verify` | Detect breaking changes against a baseline. |
+| [`diagnose`](#diagnosing-buf-configuration) | none | Report the resolved buf setup without linting. |
+| [`explain-ignores`](#explaining-lint-exemptions) | none | List declared lint exemptions and their justification. |
+| [`prepare`](#preparing-buf-for-spotless) | `initialize` | Expose the buf executable to other plugins, such as Spotless. |
+
 ## Quick start
 
-Add the plugin to `<build><plugins>` of the project containing `src/main/proto`:
+Add the plugin to `<build><plugins>` of the project containing `src/main/proto`
+(see [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`):
 
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>buf-maven-plugin</artifactId>
-    <version>1.5.1-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <executions>
         <execution>
             <goals>
@@ -88,7 +99,7 @@ Set `buf.version` so Spotless validates the same Buf version as the plugin:
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>buf-maven-plugin</artifactId>
-    <version>1.5.1-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <executions>
         <execution>
             <phase>initialize</phase>
@@ -258,7 +269,7 @@ so imported types can be inspected too.
    <dependency>
        <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
        <artifactId>buf-api</artifactId>
-       <version>1.5.1-SNAPSHOT</version>
+       <version>${nbbrd-maven-tools.version}</version>
        <scope>provided</scope>
    </dependency>
    ```

@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # Pages Maven Plugin
 
 Generate a static HTML index of a directory's immediate contents. This is useful
@@ -6,13 +8,14 @@ The generated page uses a responsive layout and links to URL-encoded entry names
 
 ## Quick start
 
-Add the plugin to `<build><plugins>` and configure the directory to list:
+Add the plugin to `<build><plugins>` and configure the directory to list
+(see [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`):
 
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>pages-maven-plugin</artifactId>
-    <version>1.6.2-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <configuration>
         <directory>${project.basedir}/docs</directory>
         <outputFile>${project.basedir}/public/index.html</outputFile>
