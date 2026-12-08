@@ -57,6 +57,58 @@ The goal does not run lint or write to the project. If `configFile` is unset,
 it reports the `buf.yaml` discovered from the input directory and its parents,
 or that Buf defaults apply when no file is found.
 
+### Preparing Buf for Spotless
+
+The `prepare` goal resolves the Buf executable and sets the Maven project
+property `buf.resolvedExecutable` to its absolute path. It honors `buf.version`
+and `buf.executable` and does not require protobuf inputs. Bind it to
+`initialize` so the property is available to later build goals:
+
+Set `buf.version` so Spotless validates the same Buf version as the plugin:
+
+```xml
+<properties>
+    <buf.version>1.75.0</buf.version>
+</properties>
+```
+
+```xml
+<plugin>
+    <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
+    <artifactId>buf-maven-plugin</artifactId>
+    <version>1.5.1-SNAPSHOT</version>
+    <executions>
+        <execution>
+            <phase>initialize</phase>
+            <goals>
+                <goal>prepare</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+<plugin>
+    <groupId>com.diffplug.spotless</groupId>
+    <artifactId>spotless-maven-plugin</artifactId>
+    <configuration>
+        <protobuf>
+            <buf>
+                <version>${buf.version}</version>
+                <pathToExe>${buf.resolvedExecutable}</pathToExe>
+            </buf>
+        </protobuf>
+    </configuration>
+</plugin>
+```
+
+Define `buf.version` in the project (or on the command line) so that both
+plugins use the same Buf version; otherwise Spotless uses its own default.
+
+For direct goal invocations, run preparation before Spotless in the same Maven
+session, for example `mvn buf:prepare spotless:apply`. A clean multi-module
+build can use `mvn -T 2 clean buf:prepare spotless:apply`. Do not run these
+goals in separate Maven processes: project properties set by a goal are not
+persistent across sessions.
+
 ### Breaking-change checks
 
 The separate `breaking` goal checks the configured input against a required
@@ -284,6 +336,9 @@ naming, `id` field and `oneof result { ok; err }` structure of RPC messages.
 | `failOnError` | `buf.failOnError` | `true` | Fail the build when problems are found; otherwise log warnings. |
 | `githubAnnotations` | `buf.githubAnnotations` | `true` on GitHub Actions | Print workflow commands that annotate problems on pull requests. |
 | `skip` | `buf.skip` | `false` | Skip the goal. |
+
+The `prepare` goal sets the output property `buf.resolvedExecutable`; this is
+separate from the `buf.executable` input parameter.
 
 The resolved executable is copied to `${project.build.directory}/buf` to be made
 executable, and the image built for custom rules is written there.

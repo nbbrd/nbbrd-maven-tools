@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>test</groupId>
+    <artifactId>prepare-spotless</artifactId>
+    <version>1.0</version>
+    <packaging>pom</packaging>
+    <properties>
+        <buf.version>1.75.0</buf.version>
+    </properties>
+    <modules>
+        <module>module-a</module>
+        <module>module-b</module>
+    </modules>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>@project.groupId@</groupId>
+                <artifactId>buf-maven-plugin</artifactId>
+                <version>@project.version@</version>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <protobuf>
+                        <buf>
+                            <version>${buf.version}</version>
+                            <pathToExe>${buf.resolvedExecutable}</pathToExe>
+                        </buf>
+                    </protobuf>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
