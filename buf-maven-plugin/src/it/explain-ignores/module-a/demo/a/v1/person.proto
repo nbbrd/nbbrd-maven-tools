@@ -1,0 +1,8 @@
+syntax = "proto3";
+package demo.a.v1;
+
+// Existing client contract.
+// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+message Person {
+  string userName = 1;
+}

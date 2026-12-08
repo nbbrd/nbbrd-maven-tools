@@ -57,6 +57,18 @@ The goal does not run lint or write to the project. If `configFile` is unset,
 it reports the `buf.yaml` discovered from the input directory and its parents,
 or that Buf defaults apply when no file is found.
 
+### Explaining lint exemptions
+
+Run `mvn buf:explain-ignores` to report declared `except`, `ignore`, and
+`ignore_only` entries and inline `// buf:lint:ignore` directives. The report
+shows their locations, applicable module configuration, Buf rule descriptions,
+and adjacent comments where present. It reports disabled Java custom rules
+separately. Buf comment ignores default to enabled in v2 and disabled in v1;
+Java custom rules always honor leading ignore comments.
+
+The goal reports declarations, not actual suppressed violations. It does not
+run lint or modify project files. External policy exemptions are not expanded.
+
 ### Preparing Buf for Spotless
 
 The `prepare` goal resolves the Buf executable and sets the Maven project

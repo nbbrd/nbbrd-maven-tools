@@ -34,7 +34,7 @@ public final class DiagnosticMojo extends AbstractBufMojo {
         Path temporaryDirectory = null;
         MojoExecutionException failure = null;
         try {
-            temporaryDirectory = Files.createTempDirectory(getTemporaryParent(), "buf-diagnose");
+            temporaryDirectory = Files.createTempDirectory(getTemporaryParent(projectDirectory), "buf-diagnose");
             workDirectory = temporaryDirectory.toFile();
 
             Path resolvedExecutable = getExecutable();
@@ -159,7 +159,7 @@ public final class DiagnosticMojo extends AbstractBufMojo {
         }
     }
 
-    private Path getTemporaryParent() throws IOException {
+    static Path getTemporaryParent(File projectDirectory) throws IOException {
         Path temporary =
                 Paths.get(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize();
         Path project = projectDirectory.toPath().toRealPath();
@@ -192,7 +192,7 @@ public final class DiagnosticMojo extends AbstractBufMojo {
         return String.join(", ", sorted);
     }
 
-    private static void deleteDirectory(Path directory) throws IOException {
+    static void deleteDirectory(Path directory) throws IOException {
         Files.walkFileTree(directory, new SimpleFileVisitor<Path>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {

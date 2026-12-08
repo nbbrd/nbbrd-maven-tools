@@ -1,0 +1,8 @@
+syntax = "proto3";
+package demo.b.v1;
+
+/*
+// buf:lint:ignore NOT_A_DIRECTIVE
+*/
+// buf:lint:ignore MESSAGE_PASCAL_CASE
+message address {}

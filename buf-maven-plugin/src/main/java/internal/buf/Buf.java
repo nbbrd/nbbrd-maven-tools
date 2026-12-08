@@ -73,6 +73,35 @@ public final class Buf {
         return parseFiles(run(command, false));
     }
 
+    /** Lists built-in lint rule descriptions and categories. */
+    public @NonNull Map<String, String> lintRuleDescriptions(@NonNull String configVersion)
+            throws IOException, InterruptedException {
+        List<String> command = new ArrayList<>();
+        command.add(executable.toString());
+        command.add("config");
+        command.add("ls-lint-rules");
+        command.add("--format=json");
+        command.add("--include-deprecated");
+        command.add("--version=" + configVersion);
+        Map<String, String> result = new LinkedHashMap<>();
+        Map<String, List<String>> categories = new LinkedHashMap<>();
+        for (JsonObject item : parseJsonLines(run(command, false))) {
+            String id = getField(item, "id").getAsString();
+            result.put(id, getField(item, "purpose").getAsString());
+            if (item.has("categories") && item.get("categories").isJsonArray()) {
+                for (JsonElement category : item.getAsJsonArray("categories")) {
+                    categories
+                            .computeIfAbsent(category.getAsString(), key -> new ArrayList<>())
+                            .add(id);
+                }
+            }
+        }
+        for (Map.Entry<String, List<String>> category : categories.entrySet()) {
+            result.put(category.getKey(), "Category containing: " + String.join(", ", category.getValue()));
+        }
+        return result;
+    }
+
     private List<String> newCommand(String name) {
         List<String> result = new ArrayList<>();
         result.add(executable.toString());

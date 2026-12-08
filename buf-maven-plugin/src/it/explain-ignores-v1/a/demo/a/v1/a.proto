@@ -1,0 +1,4 @@
+syntax = "proto3";
+package demo.a.v1;
+// buf:lint:ignore ENUM_PASCAL_CASE
+enum foo { FOO_UNSPECIFIED = 0; }
