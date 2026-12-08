@@ -1,19 +1,19 @@
 package nbbrd.compatibility.maven.plugin;
 
+import static java.util.Objects.requireNonNull;
+
 import internal.compatibility.maven.plugin.MojoParameterParsing;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import nbbrd.compatibility.Job;
 import nbbrd.compatibility.Source;
 import nbbrd.compatibility.Target;
+import nbbrd.design.VisibleForTesting;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
-
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
-
-import static java.util.Objects.requireNonNull;
 
 @lombok.Getter
 @lombok.Setter
@@ -58,17 +58,12 @@ public final class CheckDownstreamMojo extends AbstractCheckStreamMojo {
 
     @MojoParameterParsing
     private Job toJob() throws MojoExecutionException {
-        return Job
-                .builder()
-                .source(toSource())
-                .targets(toTargets())
-                .build();
+        return Job.builder().source(toSource()).targets(toTargets()).build();
     }
 
     @MojoParameterParsing
     private Source toSource() throws MojoExecutionException {
-        return Source
-                .builder()
+        return Source.builder()
                 .uri(requireNonNull(source, "Source URI must not be null"))
                 .binding(requireNonNull(sourceBinding, "Source binding must not be null"))
                 .versioning(parseVersioning(sourceVersioning))
@@ -77,7 +72,8 @@ public final class CheckDownstreamMojo extends AbstractCheckStreamMojo {
     }
 
     @MojoParameterParsing
-    private List<Target> toTargets() throws MojoExecutionException {
+    @VisibleForTesting
+    List<Target> toTargets() throws MojoExecutionException {
         int size = targets.size();
 
         // required
@@ -91,14 +87,13 @@ public final class CheckDownstreamMojo extends AbstractCheckStreamMojo {
 
         List<Target> result = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            result.add(Target
-                    .builder()
+            result.add(Target.builder()
                     .uri(targets.get(i))
                     .filter(parserFilter(
-                            hasItems(targetRefs) ? targetRefs.get(i) : null,
-                            hasItems(targetFroms) ? targetFroms.get(i) : null,
-                            hasItems(targetTos) ? targetTos.get(i) : null,
-                            hasItems(targetLimits) ? targetLimits.get(i) : -1))
+                            hasItems(targetRefs) ? getItem(targetRefs, i) : null,
+                            hasItems(targetFroms) ? getItem(targetFroms, i) : null,
+                            hasItems(targetTos) ? getItem(targetTos, i) : null,
+                            hasItems(targetLimits) ? getItem(targetLimits, i) : -1))
                     .logErrors(isLogErrors())
                     .build());
         }

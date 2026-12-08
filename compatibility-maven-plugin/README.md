@@ -79,7 +79,8 @@ With a pom file:
                 <sourceBinding>eu.europa.ec.joinup.sat:jdplus*</sourceBinding>
                 <sourceRef>v3.4.0</sourceRef>
                 <targets>https://github.com/nbbrd/jdplus-sdmx,https://github.com/jdemetra/jdplus-nowcasting</targets>
-                <targetLimits>1,1</targetLimits>
+                <targetRefs>v</targetRefs>
+                <targetLimits>1</targetLimits>
                 <logErrors>true</logErrors>
             </configuration>
         </execution>
@@ -95,9 +96,15 @@ mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::check-downstr
   -D "compatibility.sourceBinding=eu.europa.ec.joinup.sat:jdplus*" \
   -D "compatibility.sourceRef=v3.4.0" \
   -D "compatibility.targets=https://github.com/nbbrd/jdplus-sdmx,https://github.com/jdemetra/jdplus-nowcasting" \
-  -D "compatibility.targetLimits=1,1" \
+  -D "compatibility.targetRefs=v" \
+  -D "compatibility.targetLimits=1" \
   -D "compatibility.logErrors=true"
 ```
+
+For `targetRefs`, `targetFroms`, `targetTos`, and `targetLimits`, provide either one value
+for every target or one value per target, in the same order as `targets`. Reference filters
+match substrings, so `v` matches any tag containing `v`, not just tags starting with it.
+Limits select the most recent matching tags by Git creator date, not by version number.
 
 ### check-upstream
 
@@ -128,7 +135,7 @@ With a pom file:
             <configuration>
                 <sources>https://github.com/jdemetra/jdplus-main,https://github.com/nbbrd/sdmx-dl</sources>
                 <sourceBindings>eu.europa.ec.joinup.sat,com.github.nbbrd.sdmx-dl</sourceBindings>
-                <sourceLimits>1,1</sourceLimits>
+                <sourceLimits>1</sourceLimits>
                 <target>https://github.com/nbbrd/jdplus-sdmx</target>
                 <targetRef>v3.3.0</targetRef>
             </configuration>
@@ -143,10 +150,14 @@ Without a pom file (standalone mode):
 mvn com.github.nbbrd.nbbrd-maven-tools:compatibility-maven-plugin::check-upstream \
   -D "compatibility.sources=https://github.com/jdemetra/jdplus-main,https://github.com/nbbrd/sdmx-dl" \
   -D "compatibility.sourceBindings=eu.europa.ec.joinup.sat,com.github.nbbrd.sdmx-dl" \
-  -D "compatibility.sourceLimits=1,1" \
+  -D "compatibility.sourceLimits=1" \
   -D "compatibility.target=https://github.com/nbbrd/jdplus-sdmx" \
   -D "compatibility.targetRef=v3.3.0"
 ```
+
+For `sourceBindings`, `sourceVersionings`, `sourceRefs`, `sourceFroms`, `sourceTos`, and
+`sourceLimits`, provide either one value for every source or one value per source, in the
+same order as `sources`. Reference filters and limits have the same behavior as above.
 
 ### split-job
 

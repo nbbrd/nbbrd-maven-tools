@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Add a Buf diagnostic goal [#223](https://github.com/nbbrd/nbbrd-maven-tools/issues/223)
 - Add a Buf preparation goal for Spotless [#222](https://github.com/nbbrd/nbbrd-maven-tools/issues/222)
 - Add a goal to explain Buf lint exceptions [#221](https://github.com/nbbrd/nbbrd-maven-tools/issues/221)
+- Allow shared values in compatibility checks [#235](https://github.com/nbbrd/nbbrd-maven-tools/issues/235)
 
 ## [1.6.1] - 2026-11-27
 

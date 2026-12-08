@@ -1,12 +1,6 @@
 package nbbrd.compatibility.maven.plugin;
 
 import internal.compatibility.maven.plugin.MojoParameterParsing;
-import lombok.NonNull;
-import nbbrd.compatibility.*;
-import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugins.annotations.Parameter;
-import org.jspecify.annotations.Nullable;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -14,6 +8,11 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import lombok.NonNull;
+import nbbrd.compatibility.*;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.Parameter;
+import org.jspecify.annotations.Nullable;
 
 @lombok.Getter
 @lombok.Setter
@@ -86,8 +85,7 @@ abstract class AbstractCheckStreamMojo extends AbstractCompatibilityMojo {
     }
 
     static Filter parserFilter(String ref, String from, String to, int limit) throws MojoExecutionException {
-        return Filter
-                .builder()
+        return Filter.builder()
                 .ref(ref)
                 .from(parseLocalDate(from))
                 .to(parseLocalDate(to))
@@ -98,13 +96,16 @@ abstract class AbstractCheckStreamMojo extends AbstractCompatibilityMojo {
     static final String NO_LIMIT = "-1";
 
     static void checkSize(List<?> list, int expectedSize, String name) throws MojoExecutionException {
-        if (list.size() != expectedSize) {
-            throw new MojoExecutionException(name + " must have " + expectedSize + " elements");
+        if (list.size() != 1 && list.size() != expectedSize) {
+            throw new MojoExecutionException(name + " must have 1 or " + expectedSize + " elements");
         }
+    }
+
+    static <T> T getItem(List<T> list, int index) {
+        return list.get(list.size() == 1 ? 0 : index);
     }
 
     static boolean hasItems(List<?> list) {
         return !list.isEmpty();
     }
 }
-
