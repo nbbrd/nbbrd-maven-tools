@@ -14,6 +14,7 @@ NBBRD Maven tools is a collection of Maven plugins and utilities to support the 
 | [bundle-maven-plugin](bundle-maven-plugin/README.md) | Bundle local JDK/JRE archives with Appassembler or NetBeans applications. |
 | [actionlint-maven-plugin](actionlint-maven-plugin/README.md) | Lint GitHub Actions workflows with actionlint. |
 | [buf-maven-plugin](buf-maven-plugin/README.md) | Lint protobuf files with buf and custom Java rules, and check for breaking changes against a baseline. |
+| [pages-maven-plugin](pages-maven-plugin/README.md) | Generate directory index pages for GitHub Pages content. |
 
 ## Developing
 

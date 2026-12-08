@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>test</groupId>
+    <artifactId>template</artifactId>
+    <version>1.0</version>
+    <packaging>pom</packaging>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>@project.groupId@</groupId>
+                <artifactId>pages-maven-plugin</artifactId>
+                <version>@project.version@</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>generate-index</goal>
+                        </goals>
+                        <configuration>
+                            <directory>${project.basedir}/docs</directory>
+                            <outputFile>${project.basedir}/public/index.html</outputFile>
+                            <templateFile>${project.basedir}/index.mustache</templateFile>
+                            <title>Docs &amp; guides</title>
+                            <sortOrder>descending</sortOrder>
+                            <includes>
+                                <include>1.*</include>
+                                <include>2.*</include>
+                            </includes>
+                            <excludes>
+                                <exclude>*-rc</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

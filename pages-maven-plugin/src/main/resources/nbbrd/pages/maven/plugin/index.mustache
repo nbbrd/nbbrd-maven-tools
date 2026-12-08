@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: sans-serif; margin: 2rem auto; max-width: 48rem; padding: 0 1rem; }
+li { margin: 0.25rem 0; }
+</style>
+<title>{{title}}</title>
+</head>
+<body>
+<main>
+<h1>{{title}}</h1>
+<ul>
+{{#entries}}<li><a href="{{href}}">{{name}}{{#directory}}/{{/directory}}</a></li>
+{{/entries}}</ul>
+</main>
+</body>
+</html>

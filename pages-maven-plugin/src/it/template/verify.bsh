@@ -1,0 +1,10 @@
+String html = new String(java.nio.file.Files.readAllBytes(new File(basedir, "public/index.html").toPath()), "UTF-8");
+if (!html.contains("<h1>Docs &amp; guides</h1>")
+        || !html.contains("<a href=\"1.0/\">1.0/</a>")
+        || !html.contains("<a href=\"2.0/\">2.0/</a>")
+        || html.indexOf("2.0/") >= html.indexOf("1.0/")
+        || html.contains("2.0-rc")
+        || html.contains("3.0/")) {
+    throw new IllegalStateException("Custom directory index was not generated as expected");
+}
+return true;
