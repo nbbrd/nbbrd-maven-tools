@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-09
+
 ### Added
 
 - Add a Buf breaking-change check [#225](https://github.com/nbbrd/nbbrd-maven-tools/issues/225)
@@ -124,7 +126,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Initial release
 
-[Unreleased]: https://github.com/nbbrd/nbbrd-maven-tools/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/nbbrd/nbbrd-maven-tools/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/nbbrd/nbbrd-maven-tools/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/nbbrd/nbbrd-maven-tools/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/nbbrd/nbbrd-maven-tools/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/nbbrd/nbbrd-maven-tools/compare/v1.4.2...v1.5.0
