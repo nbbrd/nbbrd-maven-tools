@@ -7,6 +7,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix missing Javadoc jar in 1.7.0 release
+
 ## [1.7.0] - 2026-12-09
 
 ### Added
