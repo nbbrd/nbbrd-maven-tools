@@ -1,0 +1,32 @@
+String log = new String(java.nio.file.Files.readAllBytes(new File(basedir, "build.log").toPath()), "UTF-8");
+String[] expected = {
+    "Declared exemptions only; actual suppressed violations are not evaluated",
+    "module module-a (workspace lint); Buf comment ignores enabled",
+    "module module-b (module lint); Buf comment ignores disabled",
+    "except PACKAGE_VERSION_SUFFIX",
+    "Legacy packages",
+    "ignore module-a/ignored",
+    "ignore_only FIELD_LOWER_SNAKE_CASE module-a/demo/a/v1/person.proto",
+    "Existing clients",
+    "except FIELD_LOWER_SNAKE_CASE",
+    "Legacy names",
+    "directive FIELD_LOWER_SNAKE_CASE (Buf comment ignores enabled",
+    "legacy.proto:3 directive FIELD_LOWER_SNAKE_CASE",
+    "Existing client contract.",
+    "directive MESSAGE_PASCAL_CASE (Buf comment ignores disabled",
+    "Disabled Java custom rules",
+    "RPC_DTO_ID",
+    "not discovered"
+};
+for (String text : expected) {
+    if (!log.contains(text)) {
+        throw new IllegalStateException("Missing report text: " + text);
+    }
+}
+if (new File(basedir, "target").exists()) {
+    throw new IllegalStateException("The goal wrote to the project");
+}
+if (log.contains("directive NOT_A_DIRECTIVE")) {
+    throw new IllegalStateException("A block comment was mistaken for a directive");
+}
+return true;

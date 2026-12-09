@@ -1,0 +1,17 @@
+version: v2
+modules:
+  - path: module-a
+  - path: module-b
+    lint:
+      disallow_comment_ignores: true
+      except:
+        - FIELD_LOWER_SNAKE_CASE # Legacy names
+lint:
+  except:
+    # Legacy packages
+    - PACKAGE_VERSION_SUFFIX
+  ignore:
+    - module-a/ignored
+  ignore_only:
+    FIELD_LOWER_SNAKE_CASE:
+      - module-a/demo/a/v1/person.proto # Existing clients

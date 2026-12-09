@@ -1,0 +1,8 @@
+String html = new String(java.nio.file.Files.readAllBytes(new File(basedir, "public/index.html").toPath()), "UTF-8");
+if (!html.contains("<h1>Documentation</h1>")
+        || !html.contains("<a href=\"1.0/\">1.0/</a>")
+        || !html.contains("<a href=\"2.0/\">2.0/</a>")
+        || html.contains("index.html")) {
+    throw new IllegalStateException("Directory index was not generated as expected");
+}
+return true;

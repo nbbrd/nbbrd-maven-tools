@@ -40,6 +40,24 @@ public final class Buf {
         return parseProblems(run(command, true));
     }
 
+    /** Checks the input for breaking changes against a user-specified baseline. */
+    public @NonNull List<Problem> breaking(@NonNull String against, @Nullable Path againstConfig)
+            throws IOException, InterruptedException {
+        return parseProblems(run(newBreakingCommand(against, againstConfig), true));
+    }
+
+    List<String> newBreakingCommand(String against, @Nullable Path againstConfig) {
+        List<String> command = newCommand("breaking");
+        command.add("--error-format=json");
+        command.add("--against");
+        command.add(against);
+        if (againstConfig != null) {
+            command.add("--against-config");
+            command.add(againstConfig.toString());
+        }
+        return command;
+    }
+
     /** Builds the input, with its imports and source code info, into a binary image. */
     public void build(@NonNull Path image) throws IOException, InterruptedException {
         List<String> command = newCommand("build");
@@ -53,6 +71,35 @@ public final class Buf {
         List<String> command = newCommand("ls-files");
         command.add("--format=json");
         return parseFiles(run(command, false));
+    }
+
+    /** Lists built-in lint rule descriptions and categories. */
+    public @NonNull Map<String, String> lintRuleDescriptions(@NonNull String configVersion)
+            throws IOException, InterruptedException {
+        List<String> command = new ArrayList<>();
+        command.add(executable.toString());
+        command.add("config");
+        command.add("ls-lint-rules");
+        command.add("--format=json");
+        command.add("--include-deprecated");
+        command.add("--version=" + configVersion);
+        Map<String, String> result = new LinkedHashMap<>();
+        Map<String, List<String>> categories = new LinkedHashMap<>();
+        for (JsonObject item : parseJsonLines(run(command, false))) {
+            String id = getField(item, "id").getAsString();
+            result.put(id, getField(item, "purpose").getAsString());
+            if (item.has("categories") && item.get("categories").isJsonArray()) {
+                for (JsonElement category : item.getAsJsonArray("categories")) {
+                    categories
+                            .computeIfAbsent(category.getAsString(), key -> new ArrayList<>())
+                            .add(id);
+                }
+            }
+        }
+        for (Map.Entry<String, List<String>> category : categories.entrySet()) {
+            result.put(category.getKey(), "Category containing: " + String.join(", ", category.getValue()));
+        }
+        return result;
     }
 
     private List<String> newCommand(String name) {

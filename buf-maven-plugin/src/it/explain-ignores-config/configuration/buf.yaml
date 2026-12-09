@@ -1,0 +1,7 @@
+version: v2
+modules:
+  - path: src/main/proto
+lint:
+  ignore_only:
+    FIELD_LOWER_SNAKE_CASE: # Legacy wire contract
+      - src/main/proto/demo/v1/person.proto

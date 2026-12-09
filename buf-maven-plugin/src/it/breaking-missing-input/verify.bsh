@@ -1,0 +1,5 @@
+String log = new String(java.nio.file.Files.readAllBytes(new File(basedir, "build.log").toPath()), "UTF-8");
+if (!log.contains("No protobuf input found in") || !log.contains("BUILD FAILURE")) {
+    throw new IllegalStateException("Missing protobuf input did not fail the breaking check");
+}
+return true;

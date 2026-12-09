@@ -1,0 +1,4 @@
+version: v1
+lint:
+  except:
+    - ENUM_PASCAL_CASE

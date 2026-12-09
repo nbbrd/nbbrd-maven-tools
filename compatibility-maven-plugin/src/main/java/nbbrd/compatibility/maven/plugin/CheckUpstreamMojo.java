@@ -1,19 +1,19 @@
 package nbbrd.compatibility.maven.plugin;
 
+import static java.util.Objects.requireNonNull;
+
 import internal.compatibility.maven.plugin.MojoParameterParsing;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import nbbrd.compatibility.Job;
 import nbbrd.compatibility.Source;
 import nbbrd.compatibility.Target;
+import nbbrd.design.VisibleForTesting;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
-
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
-
-import static java.util.Objects.requireNonNull;
 
 @lombok.Getter
 @lombok.Setter
@@ -58,15 +58,12 @@ public final class CheckUpstreamMojo extends AbstractCheckStreamMojo {
 
     @MojoParameterParsing
     private Job toJob() throws MojoExecutionException {
-        return Job
-                .builder()
-                .sources(toSources())
-                .target(toTarget())
-                .build();
+        return Job.builder().sources(toSources()).target(toTarget()).build();
     }
 
     @MojoParameterParsing
-    private List<Source> toSources() throws MojoExecutionException {
+    @VisibleForTesting
+    List<Source> toSources() throws MojoExecutionException {
         int size = sources.size();
 
         // required
@@ -82,16 +79,18 @@ public final class CheckUpstreamMojo extends AbstractCheckStreamMojo {
 
         List<Source> result = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            result.add(Source
-                    .builder()
+            result.add(Source.builder()
                     .uri(sources.get(i))
-                    .binding(sourceBindings.get(i))
-                    .versioning(hasItems(sourceVersionings) ? parseVersioning(sourceVersionings.get(i)) : Source.DEFAULT_VERSIONING)
+                    .binding(getItem(sourceBindings, i))
+                    .versioning(
+                            hasItems(sourceVersionings)
+                                    ? parseVersioning(getItem(sourceVersionings, i))
+                                    : Source.DEFAULT_VERSIONING)
                     .filter(parserFilter(
-                            hasItems(sourceRefs) ? sourceRefs.get(i) : null,
-                            hasItems(sourceFroms) ? sourceFroms.get(i) : null,
-                            hasItems(sourceTos) ? sourceTos.get(i) : null,
-                            hasItems(sourceLimits) ? sourceLimits.get(i) : -1))
+                            hasItems(sourceRefs) ? getItem(sourceRefs, i) : null,
+                            hasItems(sourceFroms) ? getItem(sourceFroms, i) : null,
+                            hasItems(sourceTos) ? getItem(sourceTos, i) : null,
+                            hasItems(sourceLimits) ? getItem(sourceLimits, i) : -1))
                     .build());
         }
         return result;
@@ -99,8 +98,7 @@ public final class CheckUpstreamMojo extends AbstractCheckStreamMojo {
 
     @MojoParameterParsing
     private Target toTarget() throws MojoExecutionException {
-        return Target
-                .builder()
+        return Target.builder()
                 .uri(requireNonNull(target, "Target URI must not be null"))
                 .filter(parserFilter(targetRef, targetFrom, targetTo, targetLimit))
                 .logErrors(isLogErrors())

@@ -1,0 +1,18 @@
+String log = new String(java.nio.file.Files.readAllBytes(new File(basedir, "build.log").toPath()), "UTF-8");
+String[] expected = {
+    "except ENUM_PASCAL_CASE",
+    "ignore_only FIELD_LOWER_SNAKE_CASE demo/b/v1/b.proto",
+    "directive ENUM_PASCAL_CASE (Buf comment ignores disabled",
+    "directive FIELD_LOWER_SNAKE_CASE (Buf comment ignores enabled",
+    "before line 4: enum foo",
+    "before line 4: message B"
+};
+for (String text : expected) {
+    if (!log.contains(text)) {
+        throw new IllegalStateException("Missing report text: " + text);
+    }
+}
+if (new File(basedir, "target").exists()) {
+    throw new IllegalStateException("The goal wrote to the project");
+}
+return true;

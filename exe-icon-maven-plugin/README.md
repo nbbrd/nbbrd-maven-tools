@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # Executable icon Maven plugin
 
 A self-contained, cross-platform Maven plugin for replacing icons in Windows
@@ -14,11 +16,13 @@ Requires Maven 3.9.11+ and JDK 21+.
 
 ### Usage
 
+See [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`.
+
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>exe-icon-maven-plugin</artifactId>
-    <version>1.3.2-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <executions>
         <execution>
             <phase>prepare-package</phase>
@@ -65,7 +69,7 @@ launchers and replace each packaged launcher from those copies:
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>exe-icon-maven-plugin</artifactId>
-    <version>${exe-icon-maven-plugin.version}</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <configuration>
         <iconFile>${project.basedir}/src/main/resources/app.ico</iconFile>
         <iconGroupId>100</iconGroupId>

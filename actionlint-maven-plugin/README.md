@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # Actionlint Maven Plugin
 
 Lint GitHub Actions workflow files with [actionlint](https://github.com/rhysd/actionlint)
@@ -7,15 +9,21 @@ The plugin downloads the actionlint executable for the build machine's platform,
 verifies its SHA-256 checksum, caches it, and reports actionlint problems in the
 Maven log. No global installation is needed.
 
+| Goal | Default phase | Purpose |
+| --- | --- | --- |
+| [`lint`](#quick-start) | `validate` | Lint workflow files and fail the build on problems. |
+| [`diagnose`](#diagnose-the-actionlint-setup) | none | Report the resolved actionlint setup without linting. |
+
 ## Quick start
 
-Add the plugin to `<build><plugins>` of the project containing `.github/workflows`:
+Add the plugin to `<build><plugins>` of the project containing `.github/workflows`
+(see [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`):
 
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>actionlint-maven-plugin</artifactId>
-    <version>1.5.1-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <executions>
         <execution>
             <goals>
@@ -35,7 +43,7 @@ mvn validate
 The goal can also run standalone, without `pom.xml`, from the repository root:
 
 ```shell
-mvn com.github.nbbrd.nbbrd-maven-tools:actionlint-maven-plugin:1.5.1-SNAPSHOT:lint
+mvn com.github.nbbrd.nbbrd-maven-tools:actionlint-maven-plugin:lint
 ```
 
 In this mode, the executable is extracted to `cacheDirectory` instead of
@@ -53,6 +61,22 @@ The goal binds to `validate` by default. By default it lints the `*.yml` and
 multi-module build, it runs only in the top-level project and silently skips the
 other modules, so the plugin can be declared once in the parent POM. Set
 `runOnlyAtRoot` to `false` to lint each module's own `.github/workflows`.
+
+## Diagnose the actionlint setup
+
+Run the on-demand `diagnose` goal to report the resolved actionlint executable
+and version, selected workflow files, configuration file, ignore patterns, and
+whether ShellCheck and Pyflakes are available:
+
+```shell
+mvn com.github.nbbrd.nbbrd-maven-tools:actionlint-maven-plugin:diagnose
+```
+
+The goal does not lint workflows or modify project files. A downloaded
+actionlint executable is installed in `cacheDirectory` rather than the project's
+`target` directory; if `cacheDirectory` is inside the project, diagnosis uses and
+removes a temporary cache outside the project. The actionlint, ShellCheck and
+Pyflakes version probes time out after five seconds.
 
 ## Configuration reference
 

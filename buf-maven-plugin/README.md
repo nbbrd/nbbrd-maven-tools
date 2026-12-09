@@ -1,22 +1,33 @@
+[← NBBRD Maven tools](../README.md)
+
 # Buf Maven Plugin
 
-Lint protobuf files with [buf](https://buf.build/docs/lint/) and custom Java rules
-as part of your Maven build.
+Lint protobuf files with [buf](https://buf.build/docs/lint/) and custom Java rules,
+and check for breaking changes against a baseline.
 
 The plugin resolves the buf executable for the build machine's platform from
 Maven Central (`build.buf:buf:exe:<platform>:<version>`), like any other Maven
 artifact: repository mirrors, proxies, checksums and the local repository apply.
 No global installation is needed.
 
+| Goal | Default phase | Purpose |
+| --- | --- | --- |
+| [`lint`](#quick-start) | `validate` | Lint protobuf files with buf and [custom rules](#custom-rules). |
+| [`breaking`](#breaking-change-checks) | `verify` | Detect breaking changes against a baseline. |
+| [`diagnose`](#diagnosing-buf-configuration) | none | Report the resolved buf setup without linting. |
+| [`explain-ignores`](#explaining-lint-exemptions) | none | List declared lint exemptions and their justification. |
+| [`prepare`](#preparing-buf-for-spotless) | `initialize` | Expose the buf executable to other plugins, such as Spotless. |
+
 ## Quick start
 
-Add the plugin to `<build><plugins>` of the project containing `src/main/proto`:
+Add the plugin to `<build><plugins>` of the project containing `src/main/proto`
+(see [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`):
 
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>buf-maven-plugin</artifactId>
-    <version>1.5.1-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <executions>
         <execution>
             <goals>
@@ -42,6 +53,131 @@ Problems are logged as `file:line:column: message [rule]` and fail the build:
 
 The goal binds to `validate` by default and is skipped when the input does not
 exist.
+
+### Diagnosing Buf configuration
+
+Run the on-demand `diagnose` goal to report the resolved Buf executable and
+version, selected input, effective `buf.yaml` source, discovered Java custom
+rules, and configured disabled rule IDs:
+
+```shell
+mvn buf:diagnose
+```
+
+The goal does not run lint or write to the project. If `configFile` is unset,
+it reports the `buf.yaml` discovered from the input directory and its parents,
+or that Buf defaults apply when no file is found.
+
+### Explaining lint exemptions
+
+Run `mvn buf:explain-ignores` to report declared `except`, `ignore`, and
+`ignore_only` entries and inline `// buf:lint:ignore` directives. The report
+shows their locations, applicable module configuration, Buf rule descriptions,
+and adjacent comments where present. It reports disabled Java custom rules
+separately. Buf comment ignores default to enabled in v2 and disabled in v1;
+Java custom rules always honor leading ignore comments.
+
+The goal reports declarations, not actual suppressed violations. It does not
+run lint or modify project files. External policy exemptions are not expanded.
+
+### Preparing Buf for Spotless
+
+The `prepare` goal resolves the Buf executable and sets the Maven project
+property `buf.resolvedExecutable` to its absolute path. It honors `buf.version`
+and `buf.executable` and does not require protobuf inputs. Bind it to
+`initialize` so the property is available to later build goals:
+
+Set `buf.version` so Spotless validates the same Buf version as the plugin:
+
+```xml
+<properties>
+    <buf.version>1.75.0</buf.version>
+</properties>
+```
+
+```xml
+<plugin>
+    <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
+    <artifactId>buf-maven-plugin</artifactId>
+    <version>${nbbrd-maven-tools.version}</version>
+    <executions>
+        <execution>
+            <phase>initialize</phase>
+            <goals>
+                <goal>prepare</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+<plugin>
+    <groupId>com.diffplug.spotless</groupId>
+    <artifactId>spotless-maven-plugin</artifactId>
+    <configuration>
+        <protobuf>
+            <buf>
+                <version>${buf.version}</version>
+                <pathToExe>${buf.resolvedExecutable}</pathToExe>
+            </buf>
+        </protobuf>
+    </configuration>
+</plugin>
+```
+
+Define `buf.version` in the project (or on the command line) so that both
+plugins use the same Buf version; otherwise Spotless uses its own default.
+
+For direct goal invocations, run preparation before Spotless in the same Maven
+session, for example `mvn buf:prepare spotless:apply`. A clean multi-module
+build can use `mvn -T 2 clean buf:prepare spotless:apply`. Do not run these
+goals in separate Maven processes: project properties set by a goal are not
+persistent across sessions.
+
+### Breaking-change checks
+
+The separate `breaking` goal checks the configured input against a required
+baseline. It runs in the `verify` phase by default and can also be added to a
+specific execution:
+
+```xml
+<execution>
+    <goals>
+        <goal>breaking</goal>
+    </goals>
+    <configuration>
+        <against>src/against</against>
+        <againstConfig>src/against/buf.yaml</againstConfig>
+    </configuration>
+</execution>
+```
+
+`against` is passed to `buf breaking --against`. It supports Buf's source,
+module, and image inputs: local directories and files, Git references, Buf
+module references, and the CLI input formats `binpb`, `dir`, `git`, `json`,
+`mod`, `protofile`, `tar`, `txtpb`, `yaml`, and `zip`. Relative local paths are
+resolved from the Maven project directory. `againstConfig` is optional and
+provides a separate `buf.yaml` for the baseline; `configFile` configures the
+current input. The goal shares `version`, `executable`, `input`, `failOnError`,
+`githubAnnotations`, and `skip` with `lint`.
+
+The goal fails if its input (by default `src/main/proto`) does not exist, so
+removing all protobuf files cannot silently bypass the check. Configure the
+goal only in modules with protobuf inputs, or explicitly skip it with
+`buf.skip`. `against` must be set, and reported breaking changes fail the build
+by default. Run the check directly with:
+
+```shell
+mvn buf:breaking -Dbuf.against=buf.build/acme/api
+```
+
+For a Gitflow project, run this from `develop` to compare against the local
+`main` branch:
+
+```shell
+mvn buf:breaking "-Dbuf.against=.git#branch=main,subdir=src/main/proto"
+```
+
+Update the local `main` branch first, and adjust `subdir` to the protobuf
+directory within the repository.
 
 ### Rules configuration
 
@@ -133,7 +269,7 @@ so imported types can be inspected too.
    <dependency>
        <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
        <artifactId>buf-api</artifactId>
-       <version>1.5.1-SNAPSHOT</version>
+       <version>${nbbrd-maven-tools.version}</version>
        <scope>provided</scope>
    </dependency>
    ```
@@ -217,10 +353,15 @@ naming, `id` field and `oneof result { ok; err }` structure of RPC messages.
 | `executable` | `buf.executable` | Unset | Local buf executable; disables resolution. |
 | `input` | `buf.input` | `src/main/proto` | Directory of protobuf files or buf workspace to lint. |
 | `configFile` | `buf.configFile` | `buf.yaml` in the input or its parents | buf configuration file (`--config`). |
+| `against` | `buf.against` | Unset | Required baseline for the `breaking` goal; a Buf source, module, or image input. |
+| `againstConfig` | `buf.againstConfig` | Unset | Optional buf configuration file for the breaking-check baseline (`--against-config`). |
 | `disabledRules` | `buf.disabledRules` | Unset | Identifiers of custom rules to disable (comma-separated as property). |
 | `failOnError` | `buf.failOnError` | `true` | Fail the build when problems are found; otherwise log warnings. |
 | `githubAnnotations` | `buf.githubAnnotations` | `true` on GitHub Actions | Print workflow commands that annotate problems on pull requests. |
-| `skip` | `buf.skip` | `false` | Skip linting. |
+| `skip` | `buf.skip` | `false` | Skip the goal. |
+
+The `prepare` goal sets the output property `buf.resolvedExecutable`; this is
+separate from the `buf.executable` input parameter.
 
 The resolved executable is copied to `${project.build.directory}/buf` to be made
 executable, and the image built for custom rules is written there.

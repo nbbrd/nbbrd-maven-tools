@@ -1,3 +1,5 @@
+[← NBBRD Maven tools](../README.md)
+
 # Bundle Maven Plugin
 
 Ship your application with its own Java runtime, so users do not need to install
@@ -31,13 +33,14 @@ Set a fixed timestamp in your project's POM for reproducible outputs:
 </properties>
 ```
 
-Add the plugin to `<build><plugins>`:
+Add the plugin to `<build><plugins>`
+(see [choosing a version](../README.md#choosing-a-version) for `nbbrd-maven-tools.version`):
 
 ```xml
 <plugin>
     <groupId>com.github.nbbrd.nbbrd-maven-tools</groupId>
     <artifactId>bundle-maven-plugin</artifactId>
-    <version>1.4.3-SNAPSHOT</version>
+    <version>${nbbrd-maven-tools.version}</version>
     <executions>
         <execution>
             <id>bundle-cli</id>

@@ -1,0 +1,15 @@
+String log = new String(java.nio.file.Files.readAllBytes(new File(basedir, "build.log").toPath()), "UTF-8");
+String[] expected = {
+    "ignore_only FIELD_LOWER_SNAKE_CASE src/main/proto/demo/v1/person.proto",
+    "Legacy wire contract",
+    "UNKNOWN_CUSTOM"
+};
+for (String text : expected) {
+    if (!log.contains(text)) {
+        throw new IllegalStateException("Missing report text: " + text);
+    }
+}
+if (new File(basedir, "target").exists()) {
+    throw new IllegalStateException("The goal wrote to the project");
+}
+return true;

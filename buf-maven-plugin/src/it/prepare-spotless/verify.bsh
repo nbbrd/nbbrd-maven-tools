@@ -1,0 +1,15 @@
+String moduleA = new String(java.nio.file.Files.readAllBytes(
+    new File(basedir, "module-a/src/main/proto/demo/a/v1/person.proto").toPath()), "UTF-8");
+String moduleB = new String(java.nio.file.Files.readAllBytes(
+    new File(basedir, "module-b/src/main/proto/demo/b/v1/address.proto").toPath()), "UTF-8");
+String log = new String(java.nio.file.Files.readAllBytes(new File(basedir, "build.log").toPath()), "UTF-8");
+if (!moduleA.contains("message Person {") || !moduleA.contains("  string name = 1;")) {
+    throw new IllegalStateException("Spotless did not format module-a with the prepared buf executable");
+}
+if (!moduleB.contains("message Address {") || !moduleB.contains("  string city = 1;")) {
+    throw new IllegalStateException("Spotless did not format module-b with the prepared buf executable");
+}
+if (!log.contains("Prepared buf executable:") || !log.contains("spotless:3.12.0:apply")) {
+    throw new IllegalStateException("The prepared executable was not used by Spotless");
+}
+return true;
