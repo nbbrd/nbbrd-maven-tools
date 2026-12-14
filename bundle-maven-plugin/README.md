@@ -2,16 +2,102 @@
 
 # Bundle Maven Plugin
 
-Ship your application with its own Java runtime, so users do not need to install
-Java separately. This plugin combines an existing application archive with a
-local JDK/JRE archive and updates its Appassembler or NetBeans launcher.
+Ship your application with its own Java runtime and preinstalled plugins. This
+plugin combines existing application archives with local JDK/JRE archives or
+plugin files.
 
 You can generate Windows, Linux, and macOS bundles on the same build machine,
 including on Windows without symlink privileges. Runtime permissions and
 symbolic links are kept as archive metadata, not recreated on the build machine.
 
-The plugin **only bundles**: it does not download Java, run `jlink`, test the
-bundled runtime, or attach the outputs as Maven artifacts.
+The plugin **only bundles**: it does not download Java or plugins, resolve
+plugin dependencies, run `jlink`, test the bundled application, or attach the
+outputs as Maven artifacts.
+
+## Preinstall plugins
+
+The `bundle-plugins` goal creates one application archive with local plugins
+already included. It supports NetBeans NBM files and Appassembler applications
+whose launchers already use `endorsedDir`. Configure a fixed
+`project.build.outputTimestamp` as in the quick start below.
+
+For NetBeans, provide an NBM and destination cluster for each plugin:
+
+```xml
+<execution>
+    <id>bundle-plugins</id>
+    <goals><goal>bundle-plugins</goal></goals>
+    <configuration>
+        <inputFile>${project.build.directory}/application.zip</inputFile>
+        <outputFile>${project.build.directory}/application-with-plugins.zip</outputFile>
+        <applicationRoot>myapp</applicationRoot>
+        <applicationType>netbeans</applicationType>
+        <appName>myapp</appName>
+        <plugins>
+            <plugin>
+                <file>${project.build.directory}/plugins/extension.nbm</file>
+                <cluster>extras</cluster>
+            </plugin>
+        </plugins>
+    </configuration>
+</execution>
+```
+
+The goal copies the NBM's `netbeans/` contents into `myapp/extras/` and adds
+`extras` to `myapp/etc/myapp.clusters` if absent. `appName` defaults to the
+Maven artifact ID and must match the existing configuration basename. The
+cluster file must already exist. Several NBMs can share a cluster, but
+conflicting files fail the build.
+
+This is file-based preinstallation, not the NetBeans update manager: the goal
+does not check module compatibility, resolve module dependencies, or run custom
+installers. Supply every required module yourself. NBMs with `.external` or
+`.pack.gz` payloads are rejected because they cannot be installed by copying
+their payloads alone.
+
+For an Appassembler application, configure the same `endorsedDir` that was used
+when generating its launchers:
+
+```xml
+<execution>
+    <id>bundle-plugins</id>
+    <goals><goal>bundle-plugins</goal></goals>
+    <configuration>
+        <inputFile>${project.build.directory}/application.zip</inputFile>
+        <outputFile>${project.build.directory}/application-with-plugins.zip</outputFile>
+        <applicationRoot>myapp</applicationRoot>
+        <applicationType>appassembler</applicationType>
+        <endorsedDir>plugins</endorsedDir>
+        <plugins>
+            <plugin><file>${project.build.directory}/plugins/extension.jar</file></plugin>
+            <plugin><file>${project.build.directory}/plugins/required-library.jar</file></plugin>
+        </plugins>
+    </configuration>
+</execution>
+```
+
+Each JAR is copied directly into `myapp/plugins/`; subdirectories are not
+scanned by the launcher's classpath wildcard. The goal does not change or
+inspect launchers: configure Appassembler's `endorsedDir` when building the
+original application and ensure it matches. The application must discover
+plugins on its classpath, and all required libraries must be supplied. JARs in
+this directory precede the normal application classpath and may override
+classes from its libraries.
+
+For both layouts, `applicationRoot` defaults to `.` and is relative to the
+input archive. Local paths are resolved relative to the Maven project.
+Supported input and output formats are ZIP, TAR.GZ, and TGZ; the output
+extension selects the format. The output must differ from every input.
+Existing output files are replaced only after successful bundling. File
+collisions, including case-only filename collisions, fail the build.
+Use `bundle.skip` to skip this goal, as with `bundle-jdk`.
+
+To include both plugins and a runtime, run `bundle-plugins` first and use its
+output as the `bundle-jdk` input. Both default to the `package` phase, so
+declare executions in that order and ensure the original input exists first.
+Prepare plugins separately, for example with `maven-dependency-plugin`. The
+result is suitable for offline use only if all required dependencies and
+resources are included and the application itself does not need the network.
 
 ## Quick start
 

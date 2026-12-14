@@ -16,7 +16,7 @@ Each tool is independent: pick only the ones you need.
 | Lint my `.proto` files, write my own protobuf rules, or detect breaking API changes | [buf-maven-plugin](buf-maven-plugin/README.md) (+ `buf-api` for custom rules) |
 | Enforce POM conventions (version property names, javadoc jar, artifactId pattern) | [nbbrd-enforcer-rules](nbbrd-enforcer-rules/README.md) |
 | Check that my library still works with the plugins/extensions built on top of it (or the reverse) | [compatibility-maven-plugin](compatibility-maven-plugin/README.md) |
-| Ship my application with its own Java runtime for Windows, Linux and macOS | [bundle-maven-plugin](bundle-maven-plugin/README.md) |
+| Ship my application with a Java runtime or preinstalled plugins for offline use | [bundle-maven-plugin](bundle-maven-plugin/README.md) |
 | Change the icon of a Windows `.exe` launcher, from any OS | [exe-icon-maven-plugin](exe-icon-maven-plugin/README.md) |
 | Generate an `index.html` listing directories, e.g. documentation versions on GitHub Pages | [pages-maven-plugin](pages-maven-plugin/README.md) |
 | Align the versions of all these artifacts | `nbbrd-maven-bom` |
@@ -37,6 +37,7 @@ Each tool is independent: pick only the ones you need.
 | compatibility | [`split-job`](compatibility-maven-plugin/README.md#split-job) | none | Split a job file for parallel execution. |
 | compatibility | [`merge-reports`](compatibility-maven-plugin/README.md#merge-reports) | none | Merge several compatibility reports. |
 | bundle | [`bundle-jdk`](bundle-maven-plugin/README.md#quick-start) | `package` | Bundle Java runtimes with an application archive. |
+| bundle | [`bundle-plugins`](bundle-maven-plugin/README.md#preinstall-plugins) | `package` | Preinstall NetBeans or Appassembler plugins in an application archive. |
 | exe-icon | [`replace-icon`](exe-icon-maven-plugin/README.md#usage) | none | Replace the icon of a Windows executable. |
 | pages | [`generate-index`](pages-maven-plugin/README.md#quick-start) | none | Generate a directory index page. |
 
@@ -48,8 +49,8 @@ Goals without a default phase must be bound to a phase in an `<execution>` or in
 
 - Maven 3.9.11 or later.
 - Java 8 or later, except `exe-icon-maven-plugin` which requires Java 21 or later.
-- Network access to Maven Central (or a mirror). External tools such as actionlint and buf are downloaded and
-  cached automatically: no global installation is needed.
+- Network access to Maven Central (or a mirror) when required dependencies are not cached. External tools
+  such as actionlint and buf are downloaded and cached automatically: no global installation is needed.
 
 ### Choosing a version
 
@@ -61,7 +62,7 @@ The examples in this documentation use a `nbbrd-maven-tools.version` property th
 ```xml
 <properties>
     <!-- replace with the latest release -->
-    <nbbrd-maven-tools.version>1.6.1</nbbrd-maven-tools.version>
+    <nbbrd-maven-tools.version>1.7.1</nbbrd-maven-tools.version>
 </properties>
 ```
 

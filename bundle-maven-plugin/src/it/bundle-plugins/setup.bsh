@@ -1,0 +1,52 @@
+import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+void entry(ZipOutputStream zip, String name, byte[] contents) {
+    zip.putNextEntry(new ZipEntry(name));
+    zip.write(contents);
+    zip.closeEntry();
+}
+
+File fixtures = new File(basedir, "target/fixtures");
+if (!fixtures.isDirectory() && !fixtures.mkdirs()) {
+    throw new IOException("Cannot create " + fixtures);
+}
+File source = new File(fixtures, "OfflinePlugin.java");
+java.nio.file.Files.write(source.toPath(),
+        "public class OfflinePlugin implements Runnable { public void run() { System.out.println(\"OFFLINE_PLUGIN_OK\"); } }"
+                .getBytes(StandardCharsets.UTF_8), new java.nio.file.OpenOption[0]);
+java.lang.reflect.Method compile = javax.tools.Tool.class.getMethod("run",
+        new Class[] {java.io.InputStream.class, java.io.OutputStream.class, java.io.OutputStream.class, String[].class});
+int result = ((Integer) compile.invoke(javax.tools.ToolProvider.getSystemJavaCompiler(),
+        new Object[] {null, null, null, new String[] {"-d", fixtures.getAbsolutePath(), source.getAbsolutePath()}})).intValue();
+if (result != 0) {
+    throw new IllegalStateException("Cannot compile plugin fixture: " + result);
+}
+ZipOutputStream jar = new ZipOutputStream(new FileOutputStream(new File(fixtures, "plugin.jar")));
+try {
+    entry(jar, "OfflinePlugin.class", java.nio.file.Files.readAllBytes(new File(fixtures, "OfflinePlugin.class").toPath()));
+    entry(jar, "META-INF/services/java.lang.Runnable", "OfflinePlugin\n".getBytes(StandardCharsets.UTF_8));
+} finally {
+    jar.close();
+}
+ZipOutputStream app = new ZipOutputStream(new FileOutputStream(new File(fixtures, "netbeans.zip")));
+try {
+    entry(app, "app/etc/demo.clusters", "platform\n".getBytes(StandardCharsets.UTF_8));
+} finally {
+    app.close();
+}
+ZipOutputStream nbm = new ZipOutputStream(new FileOutputStream(new File(fixtures, "plugin.nbm")));
+try {
+    entry(nbm, "netbeans/modules/plugin.jar", "module".getBytes(StandardCharsets.UTF_8));
+} finally {
+    nbm.close();
+}
+ZipOutputStream runtime = new ZipOutputStream(new FileOutputStream(new File(fixtures, "runtime.zip")));
+try {
+    entry(runtime, "jdk/bin/java", "runtime".getBytes(StandardCharsets.UTF_8));
+    entry(runtime, "jdk/release", "JAVA_VERSION=\"21\"\n".getBytes(StandardCharsets.UTF_8));
+} finally {
+    runtime.close();
+}
+return true;

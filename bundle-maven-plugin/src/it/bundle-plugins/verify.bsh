@@ -1,0 +1,69 @@
+import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+File extracted = new File(basedir, "target/extracted");
+ZipInputStream zip = new ZipInputStream(new FileInputStream(new File(basedir, "target/with-plugins.zip")));
+try {
+    ZipEntry item;
+    while ((item = zip.getNextEntry()) != null) {
+        File file = new File(extracted, item.getName());
+        if (item.isDirectory()) {
+            if (!file.isDirectory() && !file.mkdirs()) throw new IOException("Cannot create " + file);
+        } else {
+            File parent = file.getParentFile();
+            if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create " + parent);
+            java.nio.file.Files.copy(zip, file.toPath(),
+                    new java.nio.file.CopyOption[] {java.nio.file.StandardCopyOption.REPLACE_EXISTING});
+        }
+    }
+} finally {
+    zip.close();
+}
+boolean windows = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows");
+File launcher = new File(extracted, windows ? "app/bin/demo.bat" : "app/bin/demo");
+ProcessBuilder builder = windows
+        ? new ProcessBuilder(new String[] {"cmd.exe", "/c", launcher.getAbsolutePath()})
+        : new ProcessBuilder(new String[] {"sh", launcher.getAbsolutePath()});
+builder.redirectErrorStream(true);
+File processOutput = new File(basedir, "target/launcher-output.txt");
+builder.redirectOutput(processOutput);
+Process process = builder.start();
+byte[] buffer = new byte[4096];
+int count;
+int exit = ((Integer) Process.class.getMethod("waitFor", new Class[0]).invoke(process, new Object[0])).intValue();
+String text = new String(java.nio.file.Files.readAllBytes(processOutput.toPath()), StandardCharsets.UTF_8);
+if (exit != 0 || !text.contains("OFFLINE_PLUGIN_OK")) {
+    throw new IllegalStateException("Plugin not discovered, exit=" + exit + ": " + text);
+}
+ZipInputStream netbeans = new ZipInputStream(new FileInputStream(new File(basedir, "target/netbeans-plugins.zip")));
+boolean module = false;
+boolean cluster = false;
+try {
+    ZipEntry item;
+    while ((item = netbeans.getNextEntry()) != null) {
+        if (item.getName().equals("app/extra/modules/plugin.jar")) module = true;
+        if (item.getName().equals("app/etc/demo.clusters")) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            while ((count = netbeans.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            cluster = new String(bytes.toByteArray(), StandardCharsets.UTF_8).equals("platform\nextra\n");
+        }
+    }
+} finally {
+    netbeans.close();
+}
+if (!module || !cluster) throw new IllegalStateException("NetBeans plugin bundle incomplete");
+ZipInputStream combined = new ZipInputStream(new FileInputStream(new File(basedir, "target/with-plugins-and-jdk.zip")));
+boolean jar = false;
+boolean java = false;
+try {
+    ZipEntry item;
+    while ((item = combined.getNextEntry()) != null) {
+        if (item.getName().equals("app/plugins/plugin.jar")) jar = true;
+        if (item.getName().equals("app/jdk/bin/java")) java = true;
+    }
+} finally {
+    combined.close();
+}
+if (!jar || !java) throw new IllegalStateException("Combined plugin and runtime bundle incomplete");
+return true;

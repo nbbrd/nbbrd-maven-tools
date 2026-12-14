@@ -176,7 +176,7 @@ public final class BundleJdkMojo extends AbstractMojo {
                 : projectDirectory.toPath().resolve(path.toPath()).toFile();
     }
 
-    private static Instant parseTimestamp(String value) {
+    static Instant parseTimestamp(String value) {
         try {
             return value.matches("[0-9]+") ? Instant.ofEpochSecond(Long.parseLong(value)) : Instant.parse(value);
         } catch (DateTimeException | ArithmeticException | NumberFormatException ex) {

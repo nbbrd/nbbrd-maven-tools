@@ -7,6 +7,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Add a goal to bundle application plugins [#240](https://github.com/nbbrd/nbbrd-maven-tools/issues/240)
+
 ## [1.7.1] - 2026-12-09
 
 ### Fixed
