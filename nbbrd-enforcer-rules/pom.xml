@@ -16,7 +16,7 @@
     <url>https://github.com/nbbrd/nbbrd-maven-tools</url>
 
     <properties>
-        <enforcer.version>3.7.0</enforcer.version>
+        <enforcer.version>3.8.0</enforcer.version>
     </properties>
 
     <dependencies>
